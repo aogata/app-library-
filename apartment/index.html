@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Alex's Apartment</title>
+<meta name="description" content="Interactive plan, wall elevations and 3D model of a one-bedroom apartment with an office. Jump between rooms, move, resize, add and remove furniture, check fit and clearances, measure, save layout versions, walk through at eye level, and browse the record collection. White drawing sheet with black line work, like an architect's room planner.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@85..100,400..700&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><h1>Apartment planner</h1>
+<button id="ver-open" aria-expanded="false" aria-controls="panel"><span id="ver-now">Versions</span><small><span id="ver-kind"></span><span id="ver-state" role="status"></span></small></button>
+<nav role="tablist" aria-label="Drawing"><button role="tab" id="v-model">3D</button><button role="tab" id="v-plan">Plan</button><button role="tab" id="v-walls">Elevations</button><button role="tab" id="v-walk">Walk</button></nav>
+<div id="menu"><button id="p-list" aria-expanded="false" aria-controls="panel">Furniture</button><button id="p-add" aria-expanded="false" aria-controls="panel">Add</button><button id="p-notes" hidden aria-expanded="false" aria-controls="panel">Notes</button><a href="../">Library</a></div></header>
+<main id="stage">
+<canvas id="gl" aria-label="3D model of the apartment"></canvas>
+<svg id="plan" hidden role="img" aria-label="Floor plan"></svg>
+<svg id="elev" hidden role="img" aria-label="Wall elevation"></svg>
+<div id="cap" hidden><h2 id="cap-t"></h2><button class="s" id="cap-l" aria-label="Previous wall"><svg class="i" viewBox="0 0 20 20"><path d="M12 4l-6 6 6 6"/></svg></button><button class="s" id="cap-r" aria-label="Next wall"><svg class="i" viewBox="0 0 20 20"><path d="M8 4l6 6-6 6"/></svg></button><button id="cap-w">On this wall</button></div>
+<button id="back" hidden>Back to the last view</button>
+<div id="pad" hidden><span></span><button data-k="w" aria-label="Forward"><svg class="i" viewBox="0 0 20 20"><path d="M10 16V4M5 9l5-5 5 5"/></svg></button><span></span><button data-k="q" aria-label="Turn left"><svg class="i" viewBox="0 0 20 20"><path d="M16 14a6 6 0 0 0-11-4M4 5v5h5"/></svg></button><button data-k="s" aria-label="Back"><svg class="i" viewBox="0 0 20 20"><path d="M10 4v12M5 11l5 5 5-5"/></svg></button><button data-k="e" aria-label="Turn right"><svg class="i" viewBox="0 0 20 20"><path d="M4 14a6 6 0 0 1 11-4M16 5v5h-5"/></svg></button></div>
+<div id="tools"></div><div id="pop" hidden></div>
+<div id="bar" hidden></div>
+<p id="ver-said" role="status"></p>
+</main>
+<div id="place"><svg id="key" viewBox="-30 -113 720 370" aria-hidden="true"></svg><div id="scale" hidden></div><div id="rooms" role="group" aria-label="Go to a room"></div></div>
+<aside id="panel" hidden aria-labelledby="p-title"><div id="p-head"><button id="p-back" hidden>All furniture</button><h2 id="p-title"></h2><button id="p-more">Details</button><button id="p-x" aria-label="Close"><svg class="i" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
+<div id="p-body">
+<section id="sel" data-page="sel"></section>
+<section data-page="wall" id="wall"></section>
+<section data-page="vers"><p class="mute">Edits save by themselves to the version that is open. The record of the real apartment never changes: editing it starts a new design.</p><button class="go" id="ver-new">New design</button><ul id="ver-list"></ul><button id="reset">Reset to starting point</button></section>
+<section data-page="list"><input id="list-q" type="search" placeholder="Search" aria-label="Search furniture"><div id="list"></div></section>
+<section data-page="add"><label>Room<select id="l-room"></select></label><h3>Library</h3><p class="mute">Pieces on order or not placed yet, at their real size.</p><div id="l-list"></div><p id="l-said" class="mute" role="status"></p>
+<h3>Something new</h3>
+<label>Start from<select id="n-pre"></select></label>
+<label>Name<input id="n-name"></label>
+<div class="row"><label>Width (in)<input id="n-w" type="number" min="1" max="240" step="any"></label><label>Depth (in)<input id="n-d" type="number" min="1" max="240" step="any"></label><label>Height (in)<input id="n-h" type="number" min="0.2" max="109" step="any"></label></div>
+<label>Color<input id="n-c" type="color"></label>
+<button class="go" id="n-add">Add to apartment</button></section>
+<section data-page="notes"><h3>Please confirm</h3><dl id="checks"></dl><h3>Missing product details</h3><dl id="miss"></dl></section>
+</div></aside>
+<dialog id="ver-dlg" aria-labelledby="ver-title"><form id="ver-form"><h2 id="ver-title">New design</h2><label>Name<input id="ver-name" maxlength="60" autocomplete="off"></label><label id="ver-from-l">Start from<select id="ver-from"></select></label><div class="row two"><button type="button" id="ver-no">Cancel</button><button class="go" id="ver-ok">Create design</button></div></form></dialog>
+<script src="apartment.js"></script><script src="posters.js"></script><script src="products.js"></script><script src="guitars.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="core.js"></script><script src="board.js"></script><script src="detail.js"></script><script src="detail2.js"></script><script src="detail3.js"></script><script src="bears.js"></script><script src="model3d.js"></script><script src="crate.js"></script><script src="versions.js"></script><script src="app.js"></script>
+</body></html>

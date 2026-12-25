@@ -17,6 +17,7 @@ p{max-width:60ch;color:var(--quiet)}
 .art{aspect-ratio:16/9;background:#252321;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:18px;overflow:hidden;align-items:center}
 .art img{width:100%;aspect-ratio:1;object-fit:cover;box-shadow:5px 7px 12px #0005;transform:rotate(-5deg)}
 .art img:nth-child(2){transform:rotate(3deg)}.art img:nth-child(3){transform:rotate(-2deg)}
+.art.one{display:block;padding:0}.art.one img{height:100%;aspect-ratio:auto;box-shadow:none;transform:none}
 .info{padding:20px 24px 26px}.info h2{font-size:1.7rem;line-height:1.2;margin:8px 0}.open{display:inline-block;color:var(--accent);font-weight:700;margin-top:8px}
 footer{margin-top:48px;border-top:1px solid var(--line);padding-top:14px;font-size:.85rem;color:var(--quiet)}
 </style>
@@ -26,5 +27,8 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding-top:14px;font-si
 <a class="card" href="record-crate/"><div class="art" aria-hidden="true">
 <img alt="" src="record-crate/covers/metallica-and-justice-for-all.jpg"><img alt="" src="record-crate/covers/deltron-3030.jpg"><img alt="" src="record-crate/covers/getz-gilberto.jpg">
 </div><div class="info"><div class="kicker">Music · Vinyl</div><h2>Alex's Record Crate</h2><p>An interactive collection of vinyl records, album artwork, artists, pressings, editorial notes, and key tracks.</p><span class="open">Explore the crate</span></div></a>
+<a class="card" href="apartment/"><div class="art one" aria-hidden="true">
+<img alt="" src="apartment/cover.jpg">
+</div><div class="info"><div class="kicker">Home · 3D model</div><h2>Alex's Apartment</h2><p>An interactive floor plan and 3D model with the furniture, art, and objects inside, where you can walk through the rooms and try new layouts.</p><span class="open">Explore the apartment</span></div></a>
 </div><footer>Alex Ogata · Widget Lab</footer>
 </main></body></html>
