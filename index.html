@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Widget Lab</title>
+<style>
+:root{color-scheme:light;--paper:#eeebe4;--ink:#1f1d1a;--quiet:#6c675e;--accent:#b8441f;--line:#d6d1c6}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:48px 24px 72px}
+header{border-bottom:1px solid var(--line);padding-bottom:32px;margin-bottom:32px}
+.kicker{font-size:.8rem;letter-spacing:.13em;text-transform:uppercase;color:var(--quiet);font-weight:600}
+h1{font-size:clamp(2.8rem,7vw,5.1rem);line-height:1;margin:14px 0;letter-spacing:-.065em}
+p{max-width:60ch;color:var(--quiet)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.card{display:block;background:#fbfaf7;border:1px solid var(--line);border-radius:12px;overflow:hidden;text-decoration:none;color:inherit;max-width:520px;transition:transform .18s,border-color .18s}
+.card:hover,.card:focus-visible{transform:translateY(-3px);border-color:var(--accent)}
+.art{aspect-ratio:16/9;background:#252321;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:18px;overflow:hidden;align-items:center}
+.art img{width:100%;aspect-ratio:1;object-fit:cover;box-shadow:5px 7px 12px #0005;transform:rotate(-5deg)}
+.art img:nth-child(2){transform:rotate(3deg)}.art img:nth-child(3){transform:rotate(-2deg)}
+.info{padding:20px 24px 26px}.info h2{font-size:1.7rem;line-height:1.2;margin:8px 0}.open{display:inline-block;color:var(--accent);font-weight:700;margin-top:8px}
+footer{margin-top:48px;border-top:1px solid var(--line);padding-top:14px;font-size:.85rem;color:var(--quiet)}
+</style>
+</head><body><main>
+<header><div class="kicker">Personal projects</div><h1>Widget Lab</h1><p>A growing collection of small experiments, tools, and personal interests.</p></header>
+<div class="grid">
+<a class="card" href="record-crate/"><div class="art" aria-hidden="true">
+<img alt="" src="record-crate/covers/metallica-and-justice-for-all.jpg"><img alt="" src="record-crate/covers/deltron-3030.jpg"><img alt="" src="record-crate/covers/getz-gilberto.jpg">
+</div><div class="info"><div class="kicker">Music · Vinyl</div><h2>Alex's Record Crate</h2><p>An interactive collection of vinyl records, album artwork, artists, pressings, editorial notes, and key tracks.</p><span class="open">Explore the crate</span></div></a>
+</div><footer>Alex Ogata · Widget Lab</footer>
+</main></body></html>
