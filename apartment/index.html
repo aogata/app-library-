@@ -29,7 +29,7 @@
 <div id="p-body">
 <section id="sel" data-page="sel"></section>
 <section data-page="wall" id="wall"></section>
-<section data-page="vers"><p class="mute">Edits save by themselves to the version that is open. The record of the real apartment never changes: editing it starts a new design.</p><button class="go" id="ver-new">New design</button><ul id="ver-list"></ul><button id="reset">Reset to starting point</button></section>
+<section data-page="vers"><p class="mute">Edits save by themselves to the version that is open. The record of the real apartment never changes: editing it starts a new design.</p><button class="go" id="ver-new">New design</button><button id="ver-paste">Paste layout</button><ul id="ver-list"></ul><button id="reset">Reset to starting point</button></section>
 <section data-page="list"><input id="list-q" type="search" placeholder="Search" aria-label="Search furniture"><div id="list"></div></section>
 <section data-page="add"><label>Room<select id="l-room"></select></label><h3>Library</h3><p class="mute">Pieces on order or not placed yet, at their real size.</p><div id="l-list"></div><p id="l-said" class="mute" role="status"></p>
 <h3>Something new</h3>
@@ -40,6 +40,8 @@
 <button class="go" id="n-add">Add to apartment</button></section>
 <section data-page="notes"><h3>Please confirm</h3><dl id="checks"></dl><h3>Missing product details</h3><dl id="miss"></dl></section>
 </div></aside>
+<dialog id="paste-dlg" aria-labelledby="paste-title"><form id="paste-form"><h2 id="paste-title">Paste layout</h2><p class="mute">Paste what Copy layout gave you. It is added as a new design, and your other designs stay as they are.</p><textarea id="paste-text" rows="6" aria-label="Copied layout" autocomplete="off" spellcheck="false"></textarea><p id="paste-said" role="alert"></p><div class="row two"><button type="button" id="paste-no">Cancel</button><button class="go">Add design</button></div></form></dialog>
+<dialog id="copy-dlg" aria-labelledby="copy-title"><h2 id="copy-title">Copy layout</h2><p class="mute">Your browser did not allow copying from here. Select all of this text and copy it.</p><textarea id="copy-text" rows="6" readonly aria-label="Layout text"></textarea><button type="button" id="copy-no">Close</button></dialog>
 <dialog id="ver-dlg" aria-labelledby="ver-title"><form id="ver-form"><h2 id="ver-title">New design</h2><label>Name<input id="ver-name" maxlength="60" autocomplete="off"></label><label id="ver-from-l">Start from<select id="ver-from"></select></label><div class="row two"><button type="button" id="ver-no">Cancel</button><button class="go" id="ver-ok">Create design</button></div></form></dialog>
 <script src="apartment.js"></script><script src="posters.js"></script><script src="products.js"></script><script src="guitars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
