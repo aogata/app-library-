@@ -227,6 +227,14 @@ a{color:var(--accent)}
 
 .primary-tag{background:var(--ink);color:var(--bg)}
 .genre-editor{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.genre-editor select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
+
+.album-open,.album-title{all:unset;cursor:pointer;display:block;width:100%;text-align:left}
+.album-open:focus-visible,.album-title:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+.tag-filter{cursor:pointer;background:transparent}.tag-filter.primary-tag{background:var(--ink);color:var(--bg)}
+.tag-filter:hover{border-color:var(--accent);color:var(--accent)}.tag-filter.primary-tag:hover{background:var(--accent);color:var(--bg)}
+.active-filters{scroll-margin-top:16px;margin:0 0 12px;gap:8px;align-items:center;flex-wrap:wrap}.active-filters:not([hidden]){display:flex}
+.active-filter{background:var(--ink);color:var(--bg)}.active-filter span{margin-left:6px;font-size:1rem}
+#clear{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 </style>
 
 <div class="wrap">
@@ -271,7 +279,8 @@ a{color:var(--accent)}
     </div>
   </div>
 
-  <p class="result" id="result"></p>
+  <div class="active-filters" id="activeFilters" hidden aria-label="Active filters"></div>
+  <p class="result" id="result" role="status" aria-live="polite"></p>
   <div id="out"></div>
   <details id="brk" class="breakdown-bottom"><summary class="lbl">Collection breakdown</summary>
   <section class="stats" aria-label="Collection breakdown">
@@ -465,10 +474,10 @@ const shortColor=r=>(r.color&&!/not stated/i.test(r.color))?r.color.split(':')[0
 const discHex=r=>discsOf(r)[0].hex;
 const discLabel=r=>{const n=discCount(r);return n>1?`${n} LPs`:'1 LP'};
 function card(r){
-  return `<button class="card" data-i="${r._i}" aria-label="${esc(r.artist)}, ${esc(r.album)}">${sleeve(r)}
-  <div class="meta"><span class="t">${esc(r.album)}</span><span class="a">${esc(r.artist)} · ${r.year??"year ?"}</span>
-  <div class="tags">${discCount(r)>1?`<span class="tag">${discLabel(r)}</span>`:''}${r._tags.slice(0,2).map((t,i)=>`<span class="tag ${i===0?'primary-tag':''}">${esc(t)}</span>`).join('')}</div>
-  </div></button>`}
+  return `<article class="card" data-i="${r._i}" aria-label="${esc(r.artist)}, ${esc(r.album)}"><button type="button" class="album-open" aria-label="Open ${esc(r.album)} by ${esc(r.artist)}">${sleeve(r)}</button>
+  <div class="meta"><button type="button" class="t album-title">${esc(r.album)}</button><span class="a">${esc(r.artist)} · ${r.year??"year ?"}</span>
+  <div class="tags">${discCount(r)>1?`<span class="tag">${discLabel(r)}</span>`:''}${r._tags.slice(0,2).map((t,i)=>`<button type="button" class="tag tag-filter ${i===0?'primary-tag':''}" data-filter-tag="${esc(t)}" aria-label="Filter albums by ${esc(t)}">${esc(t)}</button>`).join('')}</div>
+  </div></article>`}
 function featuredCard(r){
   const details=featuredDetails[r.id];
   return `<button class="card featured-card" data-i="${r._i}" aria-label="${esc(details.title)} by ${esc(r.artist)}; open album details">${sleeve(r)}
@@ -479,7 +488,7 @@ function featuredCard(r){
 const COLS=[[null,''],['artist','Artist'],['album','Album'],['year-asc','Year'],['tag','Primary genre'],[null,'Secondary tags'],[null,'LPs'],[null,'Edition']];
 function table(list){
   return `<div class="tablewrap"><table><thead><tr>${COLS.map(([k,n])=>`<th scope="col">${k?`<button data-s="${k}" ${F.sort===k||(k==='year-asc'&&F.sort==='year-desc')?`aria-sort="${F.sort==='year-desc'?'descending':'ascending'}"`:''}>${n}</button>`:n}</th>`).join('')}</tr></thead><tbody>
-  ${list.map(r=>`<tr data-i="${r._i}" tabindex="0"><td class="ic">${sleeve(r,'mini')}</td><td>${esc(r.artist)}</td><td><span class="al">${esc(r.album)}</span></td><td class="num">${r.year??'—'}</td><td>${esc(r._genre)}</td><td>${esc(r._secondary.join(', ')||'—')}</td>
+  ${list.map(r=>`<tr data-i="${r._i}" tabindex="0"><td class="ic">${sleeve(r,'mini')}</td><td>${esc(r.artist)}</td><td><span class="al">${esc(r.album)}</span></td><td class="num">${r.year??'—'}</td><td><button type="button" class="tag tag-filter primary-tag" data-filter-tag="${esc(r._genre)}" aria-label="Filter albums by ${esc(r._genre)}">${esc(r._genre)}</button></td><td>${r._secondary.map(t=>`<button type="button" class="tag tag-filter" data-filter-tag="${esc(t)}" aria-label="Filter albums by ${esc(t)}">${esc(t)}</button>`).join(' ')||'—'}</td>
   <td>${discLabel(r)}</td><td>${esc((r.pressing||[]).join(', ')||'—')}</td></tr>`).join('')}</tbody></table></div>`}
 
 const topCategories=records=>sorted(count(records.flatMap(r=>[...new Set(r._tags)]))).slice(0,10);
@@ -507,7 +516,9 @@ function update(){
   document.querySelectorAll('.seg button[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===F.mode));
   for(const k of ['decade','vinyl','edition'])$('#f-'+k).value=F[k];$('#sort').value=F.sort;
   const active=['decade','vinyl','edition'].filter(k=>F[k]!==ALL).length+F.tags.length+F.genres.length+(F.q?1:0);
-  $('#result').innerHTML=`Showing <b>${current.length}</b> of ${R.length}${F.genres.length?` · genre: ${F.genres.map(esc).join(' or ')}`:''}${F.tags.length?` · tags: ${F.tags.map(esc).join(F.mode==='all'?' + ':' or ')}`:''}${active?` · <button class="btn" id="clear">Clear filters</button>`:''}`;
+  $('#activeFilters').hidden=!(F.genres.length||F.tags.length);
+  $('#activeFilters').innerHTML='<span class="lbl">Filtering by</span>'+F.genres.map(t=>`<button class="chip active-filter" type="button" data-remove-genre="${esc(t)}" aria-label="Remove ${esc(t)} filter">${esc(t)} <span aria-hidden="true">×</span></button>`).join('')+F.tags.map(t=>`<button class="chip active-filter" type="button" data-remove-tag="${esc(t)}" aria-label="Remove ${esc(t)} filter">${esc(t)} <span aria-hidden="true">×</span></button>`).join('');
+  $('#result').innerHTML=`Showing <b>${current.length}</b> of ${R.length}${F.genres.length?` · genre: ${F.genres.map(esc).join(' or ')}`:''}${F.tags.length?` · tags: ${F.tags.map(esc).join(F.mode==='all'?' + ':' or ')}`:''}${active?` · <button class="btn" id="clear">Show all albums</button>`:''}`;
   if(active)$('#clear').onclick=()=>{Object.assign(F,{q:'',genres:[],tags:[],decade:ALL,vinyl:ALL,edition:ALL});$('#q').value='';update()};
   $('#out').innerHTML=!current.length?'<p class="empty">No records match these filters.</p>':F.view==='list'?table(current):`<div class="grid">${current.map(card).join('')}</div>`;
   $('#featuredGrid').innerHTML=featuredIds.map(id=>byId.get(id)).filter(Boolean).map(featuredCard).join('');
@@ -515,17 +526,25 @@ function update(){
 
 function toggleGenre(g){if(!PRIMARY_GENRES.includes(g))return;const i=F.genres.indexOf(g);if(i<0)F.genres.push(g);else F.genres.splice(i,1)}
 $('#primary-tags').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.clearGenres)F.genres=[];else toggleGenre(b.dataset.genre);update()});
+$('#activeFilters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.removeGenre)F.genres=F.genres.filter(t=>t!==b.dataset.removeGenre);if(b.dataset.removeTag)F.tags=F.tags.filter(t=>t!==b.dataset.removeTag);update()});
 $('#q').addEventListener('input',e=>{F.q=e.target.value.trim().toLowerCase();update()});
 $('#tags').addEventListener('click',e=>{if(e.target.closest('#moretags')){showAllTags=!showAllTags;update();return}
   const b=e.target.closest('.chip');if(!b)return;if(b.dataset.clear)F.tags=[];else toggleTag(b.dataset.t);update()});
 document.querySelector('.stats').addEventListener('click',e=>{const b=e.target.closest('.brow');if(!b)return;
   if(b.dataset.k==='categories'){if(PRIMARY_GENRES.includes(b.dataset.v))toggleGenre(b.dataset.v);else toggleTag(b.dataset.v)}else if(b.dataset.k==='genres')toggleGenre(b.dataset.v);else if(b.dataset.k==='tags')toggleTag(b.dataset.v);else F.decade=F.decade===b.dataset.v?ALL:b.dataset.v;update()});
 document.querySelectorAll('.seg').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v)F.view=b.dataset.v;if(b.dataset.m)F.mode=b.dataset.m;update()}));
+function filterByAlbumTag(tag){
+  if(!R.some(r=>r._tags.includes(tag)))return;
+  Object.assign(F,{q:'',genres:PRIMARY_GENRES.includes(tag)?[tag]:[],tags:PRIMARY_GENRES.includes(tag)?[]:[tag],mode:'any',decade:ALL,vinyl:ALL,edition:ALL});
+  $('#q').value='';update();$('#activeFilters').scrollIntoView({block:'start',behavior:'smooth'});
+}
 $('#out').addEventListener('click',e=>{
+  const tag=e.target.closest('[data-filter-tag]');if(tag){e.preventDefault();e.stopPropagation();filterByAlbumTag(tag.dataset.filterTag);return}
+
   const s=e.target.closest('th button');if(s){const k=s.dataset.s;F.sort=k==='year-asc'&&F.sort==='year-asc'?'year-desc':k;update();return}
   const c=e.target.closest('[data-i]');if(c)openRec(+c.dataset.i)});
 $('#featuredGrid').addEventListener('click',e=>{const c=e.target.closest('[data-i]');if(c)openRec(+c.dataset.i)});
-$('#out').addEventListener('keydown',e=>{const c=e.target.closest('tr[data-i]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openRec(+c.dataset.i)}});
+$('#out').addEventListener('keydown',e=>{if(e.target.closest('[data-filter-tag]'))return;const c=e.target.closest('tr[data-i]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openRec(+c.dataset.i)}});
 
 function reviewLinks(r){
   if(r.review_links)return r.review_links;
@@ -674,6 +693,7 @@ renderNews();renderArchive();setTab(store.get('crate-tab'));openArchivedReview()
 
 goLocal();renderEditables();renderNews();
 </script>
+
 
 
 
