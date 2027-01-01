@@ -235,6 +235,11 @@ a{color:var(--accent)}
 .active-filters{scroll-margin-top:16px;margin:0 0 12px;gap:8px;align-items:center;flex-wrap:wrap}.active-filters:not([hidden]){display:flex}
 .active-filter{background:var(--ink);color:var(--bg)}.active-filter span{margin-left:6px;font-size:1rem}
 #clear{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+
+/* Primary genres share a color on album tags and category bars. */
+.tag-filter.primary-tag.genre-colored,.tag-filter.primary-tag.genre-colored:hover{background:var(--genre-color);border-color:var(--genre-color);color:#fff}
+.tag-filter.primary-tag.genre-colored:hover{filter:brightness(.9)}
+.brow.genre-colored .bfill,.brow.genre-colored:hover .bfill,.brow.genre-colored[aria-pressed="true"] .bfill{background:var(--genre-color)}
 </style>
 
 <div class="wrap">
@@ -378,6 +383,8 @@ try{const o=JSON.parse(localStorage.getItem(LOCAL_KEY)||'{}');for(const k in o)s
 function persistLocal(){try{localStorage.setItem(LOCAL_KEY,JSON.stringify(Object.fromEntries(saved)))}catch(e){}}
 function goLocal(){dbState='local';canEdit=true;dbMsg='Edits on this copy are saved in this browser only.';}
 const PRIMARY_GENRES=D.primary_genres;
+const GENRE_COLORS={"Rock":"#A83E2D","Metal":"#525B67","Punk":"#B02860","Hip-Hop":"#946000","Electronic":"#365AC2","Jazz":"#087A85","Folk & Americana":"#52742A","Pop":"#A3408B","Soul & R&B":"#7546A5","Latin":"#A65712"};
+const genreColorStyle=genre=>Object.prototype.hasOwnProperty.call(GENRE_COLORS,genre)?` style="--genre-color:${GENRE_COLORS[genre]}"`:'';
 const TAG_ALIASES={"Hip Hop": "Hip-Hop", "Trip Hop": "Trip-Hop", "Prog Rock": "Progressive Rock", "Thrash": "Thrash Metal", "Instrumental Hip Hop": "Instrumental Hip-Hop", "East Coast Hip Hop": "East Coast Hip-Hop", "Experimental": "Experimental Rock", "Pop Punk": "Pop-Punk", "Post Rock": "Post-Rock", "Punk": "Punk Rock"};
 const canonicalTag=value=>{const text=String(value).trim(),alias=Object.keys(TAG_ALIASES).find(k=>k.toLowerCase()===text.toLowerCase());return alias?TAG_ALIASES[alias]:PRIMARY_GENRES.find(g=>g.toLowerCase()===text.toLowerCase())||text};
 const primaryOf=r=>PRIMARY_GENRES.includes(saved.get(r.id)?.primaryGenre)?saved.get(r.id).primaryGenre:r.primary_genre;
@@ -476,7 +483,7 @@ const discLabel=r=>{const n=discCount(r);return n>1?`${n} LPs`:'1 LP'};
 function card(r){
   return `<article class="card" data-i="${r._i}" aria-label="${esc(r.artist)}, ${esc(r.album)}"><button type="button" class="album-open" aria-label="Open ${esc(r.album)} by ${esc(r.artist)}">${sleeve(r)}</button>
   <div class="meta"><button type="button" class="t album-title">${esc(r.album)}</button><span class="a">${esc(r.artist)} · ${r.year??"year ?"}</span>
-  <div class="tags">${discCount(r)>1?`<span class="tag">${discLabel(r)}</span>`:''}${r._tags.slice(0,2).map((t,i)=>`<button type="button" class="tag tag-filter ${i===0?'primary-tag':''}" data-filter-tag="${esc(t)}" aria-label="Filter albums by ${esc(t)}">${esc(t)}</button>`).join('')}</div>
+  <div class="tags">${discCount(r)>1?`<span class="tag">${discLabel(r)}</span>`:''}${r._tags.slice(0,2).map((t,i)=>`<button type="button" class="tag tag-filter ${i===0?'primary-tag genre-colored':''}"${i===0?genreColorStyle(t):''} data-filter-tag="${esc(t)}" aria-label="Filter albums by ${esc(t)}">${esc(t)}</button>`).join('')}</div>
   </div></article>`}
 function featuredCard(r){
   const details=featuredDetails[r.id];
@@ -488,13 +495,13 @@ function featuredCard(r){
 const COLS=[[null,''],['artist','Artist'],['album','Album'],['year-asc','Year'],['tag','Primary genre'],[null,'Secondary tags'],[null,'LPs'],[null,'Edition']];
 function table(list){
   return `<div class="tablewrap"><table><thead><tr>${COLS.map(([k,n])=>`<th scope="col">${k?`<button data-s="${k}" ${F.sort===k||(k==='year-asc'&&F.sort==='year-desc')?`aria-sort="${F.sort==='year-desc'?'descending':'ascending'}"`:''}>${n}</button>`:n}</th>`).join('')}</tr></thead><tbody>
-  ${list.map(r=>`<tr data-i="${r._i}" tabindex="0"><td class="ic">${sleeve(r,'mini')}</td><td>${esc(r.artist)}</td><td><span class="al">${esc(r.album)}</span></td><td class="num">${r.year??'—'}</td><td><button type="button" class="tag tag-filter primary-tag" data-filter-tag="${esc(r._genre)}" aria-label="Filter albums by ${esc(r._genre)}">${esc(r._genre)}</button></td><td>${r._secondary.map(t=>`<button type="button" class="tag tag-filter" data-filter-tag="${esc(t)}" aria-label="Filter albums by ${esc(t)}">${esc(t)}</button>`).join(' ')||'—'}</td>
+  ${list.map(r=>`<tr data-i="${r._i}" tabindex="0"><td class="ic">${sleeve(r,'mini')}</td><td>${esc(r.artist)}</td><td><span class="al">${esc(r.album)}</span></td><td class="num">${r.year??'—'}</td><td><button type="button" class="tag tag-filter primary-tag genre-colored"${genreColorStyle(r._genre)} data-filter-tag="${esc(r._genre)}" aria-label="Filter albums by ${esc(r._genre)}">${esc(r._genre)}</button></td><td>${r._secondary.map(t=>`<button type="button" class="tag tag-filter" data-filter-tag="${esc(t)}" aria-label="Filter albums by ${esc(t)}">${esc(t)}</button>`).join(' ')||'—'}</td>
   <td>${discLabel(r)}</td><td>${esc((r.pressing||[]).join(', ')||'—')}</td></tr>`).join('')}</tbody></table></div>`}
 
 const topCategories=records=>sorted(count(records.flatMap(r=>[...new Set(r._tags)]))).slice(0,10);
 function bars(el,key,ordered,isOn){
   const max=Math.max(1,...ordered.map(([,n])=>n));
-  el.innerHTML=ordered.map(([v,n])=>`<button class="brow" data-k="${key}" data-v="${esc(v)}" aria-pressed="${isOn(v)}"><span>${esc(v)}</span><span class="btrack"><span class="bfill" style="display:block;width:${n/max*100}%"></span></span><span>${n}</span></button>`).join('');}
+  el.innerHTML=ordered.map(([v,n])=>`<button class="brow ${key==='categories'&&Object.prototype.hasOwnProperty.call(GENRE_COLORS,v)?'genre-colored':''}"${key==='categories'?genreColorStyle(v):''} data-k="${key}" data-v="${esc(v)}" aria-pressed="${isOn(v)}"><span>${esc(v)}</span><span class="btrack"><span class="bfill" style="display:block;width:${n/max*100}%"></span></span><span>${n}</span></button>`).join('');}
 function toggleTag(t){const i=F.tags.findIndex(x=>lc(x)===lc(t));if(i<0)F.tags.push(t);else F.tags.splice(i,1)}
 const hasTag=t=>F.tags.some(x=>lc(x)===lc(t));
 
@@ -693,6 +700,7 @@ renderNews();renderArchive();setTab(store.get('crate-tab'));openArchivedReview()
 
 goLocal();renderEditables();renderNews();
 </script>
+
 
 
 
