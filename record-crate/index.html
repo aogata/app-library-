@@ -275,7 +275,7 @@ a{color:var(--accent)}
   <div id="out"></div>
   <details id="brk" class="breakdown-bottom"><summary class="lbl">Collection breakdown</summary>
   <section class="stats" aria-label="Collection breakdown">
-    <div class="stat"><h2 class="lbl">Primary genres · tap to filter</h2><div class="bars" id="sg"></div></div>
+    <div class="stat"><h2 class="lbl">Top 10 categories · albums · tap to filter</h2><div class="bars" id="sg"></div></div>
     <div class="stat"><h2 class="lbl">By decade · tap to filter</h2><div class="bars" id="sd"></div></div>
   </section></details>
 </div>
@@ -482,6 +482,7 @@ function table(list){
   ${list.map(r=>`<tr data-i="${r._i}" tabindex="0"><td class="ic">${sleeve(r,'mini')}</td><td>${esc(r.artist)}</td><td><span class="al">${esc(r.album)}</span></td><td class="num">${r.year??'—'}</td><td>${esc(r._genre)}</td><td>${esc(r._secondary.join(', ')||'—')}</td>
   <td>${discLabel(r)}</td><td>${esc((r.pressing||[]).join(', ')||'—')}</td></tr>`).join('')}</tbody></table></div>`}
 
+const topCategories=records=>sorted(count(records.flatMap(r=>[...new Set(r._tags)]))).slice(0,10);
 function bars(el,key,ordered,isOn){
   const max=Math.max(1,...ordered.map(([,n])=>n));
   el.innerHTML=ordered.map(([v,n])=>`<button class="brow" data-k="${key}" data-v="${esc(v)}" aria-pressed="${isOn(v)}"><span>${esc(v)}</span><span class="btrack"><span class="bfill" style="display:block;width:${n/max*100}%"></span></span><span>${n}</span></button>`).join('');}
@@ -500,7 +501,7 @@ function update(){
   F.tags=F.tags.filter(t=>all.some(([x])=>lc(x)===lc(t)));
   const TOP=14,shown=showAllTags?all:all.filter(([t],i)=>i<TOP||hasTag(t));
   $('#tags').innerHTML=`<button class="chip" aria-pressed="${!F.tags.length}" data-clear="1">All</button>`+shown.map(([t,n])=>`<button class="chip" aria-pressed="${hasTag(t)}" data-t="${esc(t)}">${esc(t)} <span style="opacity:.6">${n}</span></button>`).join('')+(all.length>TOP?`<button class="more" id="moretags">${showAllTags?'Fewer tags':`All ${all.length} tags`}</button>`:'');
-  const gm=sorted(count(R.filter(r=>match(r,'genres')).map(r=>r._genre)));bars($('#sg'),'genres',gm,g=>F.genres.includes(g));
+  const gm=topCategories(R);bars($('#sg'),'categories',gm,t=>PRIMARY_GENRES.includes(t)?F.genres.includes(t):hasTag(t));
   const dm=count(R.filter(r=>match(r,'decade')).map(r=>r._dec));bars($('#sd'),'decade',[...dm.entries()].sort((a,b)=>a[0].localeCompare(b[0])),v=>F.decade===v);
   document.querySelectorAll('.seg button[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===F.view));
   document.querySelectorAll('.seg button[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===F.mode));
@@ -518,7 +519,7 @@ $('#q').addEventListener('input',e=>{F.q=e.target.value.trim().toLowerCase();upd
 $('#tags').addEventListener('click',e=>{if(e.target.closest('#moretags')){showAllTags=!showAllTags;update();return}
   const b=e.target.closest('.chip');if(!b)return;if(b.dataset.clear)F.tags=[];else toggleTag(b.dataset.t);update()});
 document.querySelector('.stats').addEventListener('click',e=>{const b=e.target.closest('.brow');if(!b)return;
-  if(b.dataset.k==='genres')toggleGenre(b.dataset.v);else if(b.dataset.k==='tags')toggleTag(b.dataset.v);else F.decade=F.decade===b.dataset.v?ALL:b.dataset.v;update()});
+  if(b.dataset.k==='categories'){if(PRIMARY_GENRES.includes(b.dataset.v))toggleGenre(b.dataset.v);else toggleTag(b.dataset.v)}else if(b.dataset.k==='genres')toggleGenre(b.dataset.v);else if(b.dataset.k==='tags')toggleTag(b.dataset.v);else F.decade=F.decade===b.dataset.v?ALL:b.dataset.v;update()});
 document.querySelectorAll('.seg').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v)F.view=b.dataset.v;if(b.dataset.m)F.mode=b.dataset.m;update()}));
 $('#out').addEventListener('click',e=>{
   const s=e.target.closest('th button');if(s){const k=s.dataset.s;F.sort=k==='year-asc'&&F.sort==='year-asc'?'year-desc':k;update();return}
@@ -673,6 +674,7 @@ renderNews();renderArchive();setTab(store.get('crate-tab'));openArchivedReview()
 
 goLocal();renderEditables();renderNews();
 </script>
+
 
 
 
