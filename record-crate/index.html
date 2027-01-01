@@ -531,14 +531,14 @@ function update(){
   $('#featuredGrid').innerHTML=featuredIds.map(id=>byId.get(id)).filter(Boolean).map(featuredCard).join('');
 }
 
-function toggleGenre(g){if(!PRIMARY_GENRES.includes(g))return;const i=F.genres.indexOf(g);if(i<0)F.genres.push(g);else F.genres.splice(i,1)}
-$('#primary-tags').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.clearGenres)F.genres=[];else toggleGenre(b.dataset.genre);update()});
+function selectGenre(g){if(!PRIMARY_GENRES.includes(g))return;Object.assign(F,{q:'',genres:[g],tags:[],decade:ALL,vinyl:ALL,edition:ALL});$('#q').value=''}
+$('#primary-tags').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.clearGenres)F.genres=[];else selectGenre(b.dataset.genre);update()});
 $('#activeFilters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.removeGenre)F.genres=F.genres.filter(t=>t!==b.dataset.removeGenre);if(b.dataset.removeTag)F.tags=F.tags.filter(t=>t!==b.dataset.removeTag);update()});
 $('#q').addEventListener('input',e=>{F.q=e.target.value.trim().toLowerCase();update()});
 $('#tags').addEventListener('click',e=>{if(e.target.closest('#moretags')){showAllTags=!showAllTags;update();return}
   const b=e.target.closest('.chip');if(!b)return;if(b.dataset.clear)F.tags=[];else toggleTag(b.dataset.t);update()});
 document.querySelector('.stats').addEventListener('click',e=>{const b=e.target.closest('.brow');if(!b)return;
-  if(b.dataset.k==='categories'){if(PRIMARY_GENRES.includes(b.dataset.v))toggleGenre(b.dataset.v);else toggleTag(b.dataset.v)}else if(b.dataset.k==='genres')toggleGenre(b.dataset.v);else if(b.dataset.k==='tags')toggleTag(b.dataset.v);else F.decade=F.decade===b.dataset.v?ALL:b.dataset.v;update()});
+  if(b.dataset.k==='categories'){if(PRIMARY_GENRES.includes(b.dataset.v))selectGenre(b.dataset.v);else toggleTag(b.dataset.v)}else if(b.dataset.k==='genres')selectGenre(b.dataset.v);else if(b.dataset.k==='tags')toggleTag(b.dataset.v);else F.decade=F.decade===b.dataset.v?ALL:b.dataset.v;update()});
 document.querySelectorAll('.seg').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v)F.view=b.dataset.v;if(b.dataset.m)F.mode=b.dataset.m;update()}));
 function filterByAlbumTag(tag){
   if(!R.some(r=>r._tags.includes(tag)))return;
@@ -700,6 +700,7 @@ renderNews();renderArchive();setTab(store.get('crate-tab'));openArchivedReview()
 
 goLocal();renderEditables();renderNews();
 </script>
+
 
 
 
